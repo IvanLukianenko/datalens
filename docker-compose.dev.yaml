@@ -251,6 +251,24 @@ services:
       - ${EXPOSE_PORTS_8088:-0}:8088
     networks:
       - default
+  #
+  # S3-compatible storage for local development of the TensorBoard connector.
+  # Point a TensorBoard connection at endpoint http://minio:9000 with the
+  # credentials below and a bucket holding your *.tfevents.* files.
+  minio:
+    container_name: datalens-minio
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minio-access-key}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minio-secret-key}
+    ports:
+      - ${EXPOSE_PORTS_9000:-9000}:9000
+      - ${EXPOSE_PORTS_9001:-9001}:9001
+    volumes:
+      - minio-data:/data
+    networks:
+      - default
 #
 volumes:
   db-postgres:
@@ -260,6 +278,7 @@ volumes:
   node-modules-auth:
   node-modules-meta-manager:
   pnpm-store:
+  minio-data:
 #
 networks:
   default:
